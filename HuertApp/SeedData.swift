@@ -21,16 +21,17 @@ enum SeedData {
         try? context.save()
     }
 
-    /// Adds the two moth orchids once. Runs separately so phones that already have the plan still get them.
+    /// Adds the three moth orchids once. Runs separately so phones that already have the plan still get them.
     static func loadIndoorIfNeeded(_ context: ModelContext) {
-        let key = "seededIndoorPlants"
+        let key = "seededIndoorPlantsV2"
         guard !UserDefaults.standard.bool(forKey: key) else { return }
         UserDefaults.standard.set(true, forKey: key)
 
         let lastWeek = Calendar.current.date(byAdding: .day, value: -8, to: .now) ?? .now
-        for number in 1...2 {
+        let existing = Set(((try? context.fetch(FetchDescriptor<HousePlant>())) ?? []).map(\.name))
+        for number in 1...3 where !existing.contains("Moth orchid \(number)") {
             let orchid = HousePlant(name: "Moth orchid \(number)")
-            orchid.spot = "Black ceramic pot"
+            orchid.spot = number == 3 ? "Square black pot with bark" : "Black ceramic pot"
             orchid.light = "Bright, indirect. An east window is ideal; no direct afternoon sun."
             orchid.waterHow = "Soak the bark for 10 to 15 minutes in the sink, then drain completely. Never let it sit in water. Water when the roots look silvery, not green."
             orchid.notes = "Phalaenopsis. Feed with a weak orchid fertilizer (quarter strength) every two weeks. Cut a dried, brown flower spike at the base. Repot in fresh orchid bark every 2 years, right after it finishes blooming."
@@ -40,6 +41,9 @@ enum SeedData {
             orchid.lastWatered = lastWeek
             orchid.lastFed = lastWeek
             orchid.lastRepotted = Calendar.current.date(byAdding: .month, value: -12, to: .now) ?? .now
+            if number == 3 {
+                orchid.notes += " This one is the healthiest: trim the dead leaf and any brown, hollow roots with clean scissors, and leave the firm silvery aerial roots alone."
+            }
             context.insert(orchid)
         }
         try? context.save()
