@@ -148,6 +148,44 @@ final class Harvest {
     }
 }
 
+/// A houseplant with its own care rhythm, separate from the backyard jobs.
+@Model
+final class HousePlant {
+    var name: String = ""
+    var spot: String = ""
+    var light: String = ""
+    var waterHow: String = ""
+    var notes: String = ""
+    var caretaker: String = "Rolando"
+    var waterEveryDays: Int = 7
+    var feedEveryDays: Int = 14
+    var repotEveryMonths: Int = 24
+    var lastWatered: Date = Date()
+    var lastFed: Date = Date()
+    var lastRepotted: Date = Date()
+
+    init(name: String) {
+        self.name = name
+    }
+
+    private func add(_ days: Int, to date: Date) -> Date {
+        Calendar.current.date(byAdding: .day, value: days, to: date) ?? date
+    }
+
+    var nextWater: Date { add(waterEveryDays, to: lastWatered) }
+    var nextFeed: Date { add(feedEveryDays, to: lastFed) }
+    var nextRepot: Date {
+        Calendar.current.date(byAdding: .month, value: repotEveryMonths, to: lastRepotted) ?? lastRepotted
+    }
+
+    private var endOfToday: Date {
+        Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now
+    }
+
+    var needsWater: Bool { nextWater < endOfToday }
+    var needsFeed: Bool { nextFeed < endOfToday }
+}
+
 /// Fixed facts about the yard used across screens.
 enum Yard {
     static let beds = [

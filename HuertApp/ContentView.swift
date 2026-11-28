@@ -12,6 +12,8 @@ struct ContentView: View {
                 .tabItem { Label("Today", systemImage: "sun.max") }
             PlanView()
                 .tabItem { Label("Plan", systemImage: "calendar") }
+            IndoorView()
+                .tabItem { Label("Indoor", systemImage: "house") }
             CrewView()
                 .tabItem { Label("Crew", systemImage: "person.2") }
             LogView()
@@ -29,6 +31,7 @@ struct ContentView: View {
 
     private func refreshReminders() {
         let tasks = (try? context.fetch(FetchDescriptor<GardenTask>())) ?? []
-        Reminders.refresh(tasks: tasks, me: me)
+        let plants = (try? context.fetch(FetchDescriptor<HousePlant>())) ?? []
+        Reminders.refresh(tasks: tasks, plants: plants, me: me)
     }
 }

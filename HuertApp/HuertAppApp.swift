@@ -8,6 +8,7 @@ struct HuertAppApp: App {
             ContentView()
         }
         .modelContainer(for: [GardenTask.self, Person.self, Sowing.self,
-                              GermTest.self, WaterCheck.self, Harvest.self])
+                              GermTest.self, WaterCheck.self, Harvest.self,
+                              HousePlant.self])
     }
 }

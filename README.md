@@ -9,6 +9,7 @@ An iPhone app for the family garden in Chula Vista: what to plant, water, feed, 
 - **Watering** (from Today): the B-hyve zones, the next run, dig-test buttons with advice, and emitter settings.
 - **Sowing** (from Today): cilantro batches and germination tests for old seed.
 - **Crew**: each person's jobs, renaming, "This is my phone", and the gardener's card in Spanish and English to send by text.
+- **Indoor**: houseplants, each with its own watering, feeding and repotting rhythm, separate from the backyard. Starts with the two moth orchids.
 - **Log**: harvests and a chart of how many different foods you picked each month.
 - Reminders at 8 AM on the day each job is due.
 

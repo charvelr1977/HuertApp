@@ -5,6 +5,7 @@ struct TodayView: View {
     @Query(sort: \GardenTask.due) private var tasks: [GardenTask]
     @Query(sort: \Person.order) private var people: [Person]
     @Query(sort: \Sowing.sownOn, order: .reverse) private var sowings: [Sowing]
+    @Query private var houseplants: [HousePlant]
     @AppStorage("me") private var me: String = ""
 
     @State private var person: String? = nil
@@ -96,6 +97,11 @@ struct TodayView: View {
                     NavigationLink { SowView() } label: {
                         ShortcutCard(title: "Cilantro and sowing", line: cilantroLine,
                                      symbol: "leaf.fill", color: Activity.plant.color)
+                    }
+                    let thirsty = houseplants.filter(\.needsWater).count
+                    if thirsty > 0 {
+                        ShortcutCard(title: "Houseplants", line: "\(thirsty) need water today. See the Indoor tab.",
+                                     symbol: "house.fill", color: Activity.water.color)
                     }
                 }
             }
