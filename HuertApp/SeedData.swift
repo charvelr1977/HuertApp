@@ -21,44 +21,61 @@ enum SeedData {
         try? context.save()
     }
 
-    /// Adds the moth orchids once. Runs separately so phones that already have the plan still get them.
-    /// Plants already present (matched by name) are skipped.
+    /// Adds the seven moth orchids (lettered A to G on the pots) once, and removes the
+    /// placeholder orchids from earlier versions. Plants already present by name are kept.
     static func loadIndoorIfNeeded(_ context: ModelContext) {
-        let key = "seededIndoorPlantsV3"
+        let key = "seededIndoorPlantsV4"
         guard !UserDefaults.standard.bool(forKey: key) else { return }
         UserDefaults.standard.set(true, forKey: key)
 
+        let placeholders: Set<String> = [
+            "Moth orchid 1", "Moth orchid 2", "Moth orchid 3",
+            "Tall orchid on a stake", "Orchid in moss", "Orchid in square pot", "Orchid in clear pot",
+        ]
+        let current = (try? context.fetch(FetchDescriptor<HousePlant>())) ?? []
+        for plant in current where placeholders.contains(plant.name) { context.delete(plant) }
+        let existing = Set(current.filter { !placeholders.contains($0.name) }.map(\.name))
+
         let calendar = Calendar.current
-        let lastWeek = calendar.date(byAdding: .day, value: -8, to: .now) ?? .now
-        let existing = Set(((try? context.fetch(FetchDescriptor<HousePlant>())) ?? []).map(\.name))
+        let today = calendar.startOfDay(for: .now)
+        func daysFromToday(_ n: Int) -> Date { calendar.date(byAdding: .day, value: n, to: today) ?? today }
 
-        let barkWater = "Soak the bark for 10 to 15 minutes in the sink, then drain completely. Never let it sit in water. Water when the roots look silvery, not green."
-        let mossWater = "Moss holds water, so water less often. Check that the top of the moss is dry before watering, then water lightly and let it drain. Never let it sit in water."
-        let care = "Phalaenopsis. Feed with a weak orchid fertilizer (quarter strength) every two weeks. Repot every 2 years, right after it finishes blooming."
+        let bark = "Soak 15 minutes in the sink, then drain completely. Water when the roots turn silvery. Keep water out of the crown."
+        let moss = "Moss holds water. Water only when the moss is dry an inch down, then let it drain fully. Keep water out of the crown."
+        let general = "Bright light without direct sun. Weak orchid fertilizer at quarter strength. Repot in fresh bark every 2 years, after blooming."
 
-        let orchids: [(name: String, spot: String, water: String, days: Int, note: String)] = [
-            ("Tall orchid on a stake", "Black pot with bark", barkWater, 7,
-             "Was dehydrated. Cut the dried, brown flower spike at the base."),
-            ("Orchid in moss", "Round black pot, sphagnum moss", mossWater, 12,
-             "Spike already cut. Watch for soggy moss; repot into bark when it finishes blooming."),
-            ("Orchid in square pot", "Square black pot with bark", barkWater, 7,
-             "Fairly healthy. Trim the dead leaf and any brown, hollow roots; leave the firm silvery aerial roots alone."),
-            ("Orchid in clear pot", "Clear inner pot inside a black pot, bark", barkWater, 7,
-             "The healthiest, with a new leaf. Cut the dead spike at the base. Lift the clear pot out to water and to check the roots."),
+        // (letter, pot, how to water, water every N days, start feeding in N days, note)
+        let orchids: [(letter: String, pot: String, water: String, every: Int, feedIn: Int, note: String)] = [
+            ("A", "Round black pot, bark", bark, 7, 30,
+             "Older leaves wrinkled and limp, firm new center leaf. Spike cut. No fertilizer for a month."),
+            ("B", "Round black pot, sphagnum moss", moss, 12, 30,
+             "Weak: long droopy leaves, shriveled roots. Move to bark when possible."),
+            ("C", "Round black pot, moss and bark mix", moss, 8, 30,
+             "Older leaves curled and limp, new ones smooth."),
+            ("D", "Round black pot, bark with some moss", bark, 7, 30,
+             "Smallest of A to E. Limp leaves, tiny new leaf, one plump aerial root. No fertilizer for a month."),
+            ("E", "Round black pot, bark", bark, 7, 0,
+             "Strongest: wide glossy leaves and a new leaf. If the spike is green partway, cut just above the highest green node. Most likely to rebloom."),
+            ("F", "Small square black pot, bark (green sticker)", bark, 7, 0,
+             "Healthy: firm leaves, many plump aerial roots. Leave the aerial roots alone."),
+            ("G", "Small square black pot, moss (green sticker)", moss, 10, 30,
+             "Weakest: wrinkled leaves, many dead roots. Trim dead roots and repot into fresh bark, then water weekly like the bark orchids."),
         ]
 
-        for item in orchids where !existing.contains(item.name) {
-            let orchid = HousePlant(name: item.name)
-            orchid.spot = item.spot
-            orchid.light = "Bright, indirect. An east window is ideal; no direct afternoon sun."
-            orchid.waterHow = item.water
-            orchid.notes = "\(item.note) \(care)"
-            orchid.waterEveryDays = item.days
+        for o in orchids where !existing.contains("Orchid \(o.letter)") {
+            let orchid = HousePlant(name: "Orchid \(o.letter)")
+            orchid.spot = o.pot
+            orchid.light = "Bright, indirect. No direct sun."
+            orchid.waterHow = o.water
+            orchid.notes = "\(o.note) \(general)"
+            orchid.waterEveryDays = o.every
             orchid.feedEveryDays = 14
             orchid.repotEveryMonths = 24
-            orchid.lastWatered = lastWeek
-            orchid.lastFed = lastWeek
-            orchid.lastRepotted = calendar.date(byAdding: .month, value: -12, to: .now) ?? .now
+            // All were underwatered, so each starts due for water today.
+            orchid.lastWatered = daysFromToday(-o.every)
+            // The first feeding lands o.feedIn days from today.
+            orchid.lastFed = daysFromToday(o.feedIn - 14)
+            orchid.lastRepotted = o.letter == "G" ? daysFromToday(-730) : daysFromToday(-365)
             context.insert(orchid)
         }
         try? context.save()
