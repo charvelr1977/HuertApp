@@ -21,29 +21,44 @@ enum SeedData {
         try? context.save()
     }
 
-    /// Adds the three moth orchids once. Runs separately so phones that already have the plan still get them.
+    /// Adds the moth orchids once. Runs separately so phones that already have the plan still get them.
+    /// Plants already present (matched by name) are skipped.
     static func loadIndoorIfNeeded(_ context: ModelContext) {
-        let key = "seededIndoorPlantsV2"
+        let key = "seededIndoorPlantsV3"
         guard !UserDefaults.standard.bool(forKey: key) else { return }
         UserDefaults.standard.set(true, forKey: key)
 
-        let lastWeek = Calendar.current.date(byAdding: .day, value: -8, to: .now) ?? .now
+        let calendar = Calendar.current
+        let lastWeek = calendar.date(byAdding: .day, value: -8, to: .now) ?? .now
         let existing = Set(((try? context.fetch(FetchDescriptor<HousePlant>())) ?? []).map(\.name))
-        for number in 1...3 where !existing.contains("Moth orchid \(number)") {
-            let orchid = HousePlant(name: "Moth orchid \(number)")
-            orchid.spot = number == 3 ? "Square black pot with bark" : "Black ceramic pot"
+
+        let barkWater = "Soak the bark for 10 to 15 minutes in the sink, then drain completely. Never let it sit in water. Water when the roots look silvery, not green."
+        let mossWater = "Moss holds water, so water less often. Check that the top of the moss is dry before watering, then water lightly and let it drain. Never let it sit in water."
+        let care = "Phalaenopsis. Feed with a weak orchid fertilizer (quarter strength) every two weeks. Repot every 2 years, right after it finishes blooming."
+
+        let orchids: [(name: String, spot: String, water: String, days: Int, note: String)] = [
+            ("Tall orchid on a stake", "Black pot with bark", barkWater, 7,
+             "Was dehydrated. Cut the dried, brown flower spike at the base."),
+            ("Orchid in moss", "Round black pot, sphagnum moss", mossWater, 12,
+             "Spike already cut. Watch for soggy moss; repot into bark when it finishes blooming."),
+            ("Orchid in square pot", "Square black pot with bark", barkWater, 7,
+             "Fairly healthy. Trim the dead leaf and any brown, hollow roots; leave the firm silvery aerial roots alone."),
+            ("Orchid in clear pot", "Clear inner pot inside a black pot, bark", barkWater, 7,
+             "The healthiest, with a new leaf. Cut the dead spike at the base. Lift the clear pot out to water and to check the roots."),
+        ]
+
+        for item in orchids where !existing.contains(item.name) {
+            let orchid = HousePlant(name: item.name)
+            orchid.spot = item.spot
             orchid.light = "Bright, indirect. An east window is ideal; no direct afternoon sun."
-            orchid.waterHow = "Soak the bark for 10 to 15 minutes in the sink, then drain completely. Never let it sit in water. Water when the roots look silvery, not green."
-            orchid.notes = "Phalaenopsis. Feed with a weak orchid fertilizer (quarter strength) every two weeks. Cut a dried, brown flower spike at the base. Repot in fresh orchid bark every 2 years, right after it finishes blooming."
-            orchid.waterEveryDays = 7
+            orchid.waterHow = item.water
+            orchid.notes = "\(item.note) \(care)"
+            orchid.waterEveryDays = item.days
             orchid.feedEveryDays = 14
             orchid.repotEveryMonths = 24
             orchid.lastWatered = lastWeek
             orchid.lastFed = lastWeek
-            orchid.lastRepotted = Calendar.current.date(byAdding: .month, value: -12, to: .now) ?? .now
-            if number == 3 {
-                orchid.notes += " This one is the healthiest: trim the dead leaf and any brown, hollow roots with clean scissors, and leave the firm silvery aerial roots alone."
-            }
+            orchid.lastRepotted = calendar.date(byAdding: .month, value: -12, to: .now) ?? .now
             context.insert(orchid)
         }
         try? context.save()
