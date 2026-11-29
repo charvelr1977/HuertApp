@@ -9,6 +9,6 @@ struct HuertAppApp: App {
         }
         .modelContainer(for: [GardenTask.self, Person.self, Sowing.self,
                               GermTest.self, WaterCheck.self, Harvest.self,
-                              HousePlant.self])
+                              HousePlant.self, GardenPlant.self, Advice.self])
     }
 }

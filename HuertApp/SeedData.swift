@@ -5,6 +5,7 @@ import SwiftData
 enum SeedData {
     static func loadIfNeeded(_ context: ModelContext) {
         loadIndoorIfNeeded(context)
+        PlantSeed.loadIfNeeded(context)
         let count = (try? context.fetchCount(FetchDescriptor<Person>())) ?? 0
         guard count == 0 else { return }
 

@@ -186,8 +186,44 @@ final class HousePlant {
     var needsFeed: Bool { nextFeed < endOfToday }
 }
 
+/// An outdoor plant in the backyard inventory.
+@Model
+final class GardenPlant {
+    var name: String = ""
+    var area: String = ""
+    var spot: String = ""
+    var zone: String = ""
+
+    init(name: String, area: String, spot: String, zone: String = "") {
+        self.name = name
+        self.area = area
+        self.spot = spot
+        self.zone = zone
+    }
+}
+
+/// Dated advice for one plant, indoor or outdoor, linked by the plant's name.
+@Model
+final class Advice {
+    var plantName: String = ""
+    var date: Date = Date()
+    var source: String = ""
+    var text: String = ""
+
+    init(plantName: String, date: Date, source: String = "Photo check-in", text: String) {
+        self.plantName = plantName
+        self.date = date
+        self.source = source
+        self.text = text
+    }
+}
+
 /// Fixed facts about the yard used across screens.
 enum Yard {
+    static let plantAreas = [
+        "Citrus", "Fruit trees", "Berries", "Herbs", "Peppers", "Main veggie bed", "Flowers and ornamentals",
+    ]
+
     static let beds = [
         "Herb box corner", "Rosemary corner", "Main veggie bed", "Pepper bed",
         "Blackberry bed", "Lower terrace", "Middle terrace", "Peach planter", "Pots",

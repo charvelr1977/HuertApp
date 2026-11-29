@@ -12,8 +12,8 @@ struct ContentView: View {
                 .tabItem { Label("Today", systemImage: "sun.max") }
             PlanView()
                 .tabItem { Label("Plan", systemImage: "calendar") }
-            IndoorView()
-                .tabItem { Label("Indoor", systemImage: "house") }
+            PlantsView()
+                .tabItem { Label("Plants", systemImage: "leaf") }
             CrewView()
                 .tabItem { Label("Crew", systemImage: "person.2") }
             LogView()

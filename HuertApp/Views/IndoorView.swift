@@ -5,13 +5,17 @@ import SwiftData
 /// Kept apart from the backyard jobs.
 struct IndoorView: View {
     @Environment(\.modelContext) private var context
-    @Query(sort: \HousePlant.name) private var plants: [HousePlant]
+    @Query(sort: \HousePlant.name) private var allPlants: [HousePlant]
+    var search: String = ""
+
+    private var plants: [HousePlant] {
+        search.isEmpty ? allPlants : allPlants.filter { $0.name.localizedCaseInsensitiveContains(search) }
+    }
     @State private var showingAdd = false
 
     private var needsCare: [HousePlant] { plants.filter { $0.needsWater || $0.needsFeed } }
 
     var body: some View {
-        NavigationStack {
             List {
                 if !needsCare.isEmpty {
                     Section("Needs care today") {
@@ -36,11 +40,9 @@ struct IndoorView: View {
                     Text("All houseplants")
                 }
             }
-            .navigationTitle("Indoor")
             .sheet(isPresented: $showingAdd) {
                 NavigationStack { HousePlantForm(plant: nil) }
             }
-        }
     }
 }
 
@@ -104,6 +106,7 @@ struct HousePlantView: View {
                 Text(plant.waterHow)
                 if !plant.notes.isEmpty { Text(plant.notes) }
             }
+            AdviceSection(plantName: plant.name)
             Section {
                 LabeledContent("Spot", value: plant.spot)
                 LabeledContent("Looked after by", value: plant.caretaker)
@@ -201,6 +204,10 @@ struct HousePlantForm: View {
     }
 
     private func save() {
+        if let plant, plant.name != name {
+            let advice = (try? context.fetch(FetchDescriptor<Advice>())) ?? []
+            for a in advice where a.plantName == plant.name { a.plantName = name }
+        }
         let target = plant ?? HousePlant(name: name)
         target.name = name
         target.spot = spot

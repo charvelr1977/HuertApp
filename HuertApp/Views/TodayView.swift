@@ -60,6 +60,11 @@ struct TodayView: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
+                        Image("VineBanner")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: .infinity)
+                            .accessibilityHidden(true)
                         Text(phaseName).font(.subheadline).foregroundStyle(.secondary)
                         HStack {
                             Text("Catch-up: \(catchUp.done / 60) of \(catchUp.total / 60) hours")

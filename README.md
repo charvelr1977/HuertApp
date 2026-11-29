@@ -1,5 +1,7 @@
 # HuertApp
 
+Tomato-vine icon and a vine banner on Today; tomato red accent.
+
 An iPhone app for the family garden in Chula Vista: what to plant, water, feed, tend and harvest each week, and who does it.
 
 ## What's in version 1
@@ -9,7 +11,7 @@ An iPhone app for the family garden in Chula Vista: what to plant, water, feed, 
 - **Watering** (from Today): the B-hyve zones, the next run, dig-test buttons with advice, and emitter settings.
 - **Sowing** (from Today): cilantro batches and germination tests for old seed.
 - **Crew**: each person's jobs, renaming, "This is my phone", and the gardener's card in Spanish and English to send by text.
-- **Indoor**: houseplants, each with its own watering, feeding and repotting rhythm, separate from the backyard. Starts with the seven moth orchids, A to G, matching the stickers on the pots.
+- **Plants**: every backyard plant by area, and the houseplants, searchable. Each plant page shows its advice, newest first, with the date it was given; add new advice after each photo check-in. Houseplants keep their own watering, feeding and repotting rhythm (seven moth orchids, A to G).
 - **Log**: harvests and a chart of how many different foods you picked each month.
 - Reminders at 8 AM on the day each job is due.
 
